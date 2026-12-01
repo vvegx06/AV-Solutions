@@ -1,15 +1,25 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { EASE_OUT } from './Motion.jsx';
+import { EASE, EASE_OUT } from './Motion.jsx';
 import { lockScroll } from '../lenis.js';
 import { navLinks } from '../data.js';
 
 export default function Header({ active, ready }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [entered, setEntered] = useState(false);
+  const lastY = useRef(0);
 
+  // Se oculta al bajar y reaparece al subir (o al volver arriba del todo).
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 8);
+      if (Math.abs(y - lastY.current) < 6) return;
+      setHidden(y > lastY.current && y > 140);
+      lastY.current = y;
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -37,8 +47,17 @@ export default function Header({ active, ready }) {
     <motion.header
       className={`site-header${scrolled ? ' is-scrolled' : ''}${open ? ' is-open' : ''}`}
       initial={{ y: '-100%', opacity: 0 }}
-      animate={ready ? { y: '0%', opacity: 1 } : {}}
-      transition={{ duration: 1.2, ease: EASE_OUT, delay: 0.3 }}
+      animate={!ready ? {} : hidden && !open ? 'hidden' : 'shown'}
+      variants={{
+        shown: {
+          y: '0%',
+          opacity: 1,
+          // La primera vez entra lento al cargar la página; luego reaparece rápido.
+          transition: entered ? { duration: 0.6, ease: EASE_OUT } : { duration: 1.2, ease: EASE_OUT, delay: 0.3 },
+        },
+        hidden: { y: '-110%', opacity: 1, transition: { duration: 0.5, ease: EASE } },
+      }}
+      onAnimationComplete={() => ready && setEntered(true)}
     >
       <div className="container header-inner">
         <a className="brand" href="#inicio" onClick={close} aria-label="Andrés Vega — inicio">

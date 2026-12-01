@@ -12,7 +12,7 @@ const socialLinks = [
 
 const TITLE = [['Diseño y desarrollo '], ['experiencias web', true], [' con atención al detalle.']];
 
-// Aparición escalonada controlada por `ready` (cuando termina el preloader).
+// Aparición escalonada al cargar la página.
 const fadeUp = (ready, delay) => ({
   initial: { opacity: 0, y: 24 },
   animate: ready ? { opacity: 1, y: 0 } : {},
@@ -32,16 +32,6 @@ export default function Hero({ ready }) {
     <section id="inicio" className="hero" ref={ref}>
       <div className="container hero-grid">
         <motion.div className="hero-copy" style={{ y: copyY, opacity: fade }}>
-          <motion.a
-            className="status-pill"
-            href={`tel:${profile.phoneHref}`}
-            aria-label={`Llamar al ${profile.phone}`}
-            {...fadeUp(ready, 0.1)}
-          >
-            <span className="live-dot" aria-hidden="true" />
-            {profile.phone}
-          </motion.a>
-
           <h1 className="hero-title">
             <SplitText segments={TITLE} play={ready} delay={0.2} stagger={0.018} />
           </h1>

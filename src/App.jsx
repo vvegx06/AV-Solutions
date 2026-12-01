@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, MotionConfig } from 'framer-motion';
+import { MotionConfig } from 'framer-motion';
 import Header from './components/Header.jsx';
 import Hero from './components/Hero.jsx';
 import About from './components/About.jsx';
@@ -7,9 +7,8 @@ import Projects from './components/Projects.jsx';
 import Education from './components/Education.jsx';
 import Skills from './components/Skills.jsx';
 import Contact from './components/Contact.jsx';
-import Preloader from './components/Preloader.jsx';
 import { GiantWord, Marquee, Rule } from './components/Motion.jsx';
-import { initLenis, lockScroll, scrollToHash } from './lenis.js';
+import { initLenis, scrollToHash } from './lenis.js';
 import { profile } from './data.js';
 
 const MARQUEE_WORDS = ['Desarrollo web', 'UX/UI', 'React', 'Shopify', 'Bases de datos', 'Next.js', 'Ciberseguridad'];
@@ -30,12 +29,10 @@ function useScrollSpy() {
 }
 
 export default function App() {
-  const [loaded, setLoaded] = useState(false);
   const active = useScrollSpy();
 
-  // Scroll suave (Lenis) y bloqueo mientras se muestra el preloader.
+  // Scroll suave (Lenis).
   useEffect(() => initLenis(), []);
-  useEffect(() => lockScroll(!loaded), [loaded]);
 
   // Los enlaces internos (#seccion) usan el scroll suave con compensación del header.
   useEffect(() => {
@@ -51,14 +48,12 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <AnimatePresence>{!loaded && <Preloader onDone={() => setLoaded(true)} />}</AnimatePresence>
-
       <a className="skip-link" href="#main">
         Saltar al contenido
       </a>
-      <Header active={active} ready={loaded} />
+      <Header active={active} ready />
       <main id="main">
-        <Hero ready={loaded} />
+        <Hero ready />
         <Marquee speed={1.6} className="marquee--big">
           {MARQUEE_WORDS.map((w, i) => (
             <span key={w}>
